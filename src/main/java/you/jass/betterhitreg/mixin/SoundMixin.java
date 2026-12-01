@@ -2,7 +2,6 @@ package you.jass.betterhitreg.mixin;
 
 import com.mojang.blaze3d.audio.Channel;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import you.jass.betterhitreg.hitreg.HitType;
 import you.jass.betterhitreg.hitreg.Hitreg;
@@ -42,13 +41,13 @@ public class SoundMixin {
 //        if (Toggle.SILENCE_NON_HITS.toggled()) ci.cancel();
 //    }
 
-    // Associate these settings with the channel allocated for this sound.
-    @Redirect(
+    // Wrap only the callback argument, leaving ChannelHandle.execute itself untouched.
+    @ModifyArg(
             method = "play(Lnet/minecraft/client/resources/sounds/SoundInstance;)Lnet/minecraft/client/sounds/SoundEngine$PlayResult;",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;execute(Ljava/util/function/Consumer;)V", ordinal = 0)
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;execute(Ljava/util/function/Consumer;)V", ordinal = 0),
+            index = 0
     )
-    private void betterhitreg$bindFilterToSound(
-            ChannelAccess.ChannelHandle handle,
+    private Consumer<Channel> betterhitreg$bindFilterToSound(
             Consumer<Channel> action,
             SoundInstance sound
     ) {
@@ -61,10 +60,10 @@ public class SoundMixin {
         }
 
         AudioFilterContext.Settings capturedSettings = settings;
-        handle.execute(channel -> {
+        return channel -> {
             AudioFilterContext.bind(channel, capturedSettings);
             action.accept(channel);
-        });
+        };
     }
 
     //version 1.21.6+
