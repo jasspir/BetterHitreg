@@ -2,8 +2,8 @@ import you.jass.MultiVersionPlugin
 import you.jass.AutoVersionPlugin
 
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
     id 'maven-publish'
     id 'idea'
 }
@@ -39,21 +39,21 @@ else apply plugin: 'net.fabricmc.fabric-loom-remap'
 apply plugin: MultiVersionPlugin
 apply plugin: AutoVersionPlugin
 
-//the designated gradle version is 9.6.1, you can set it in gradle/wrapper/gradle-wrapper.properties
-//distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
+//the designated gradle version is 9.8.0, you can set it in gradle/wrapper/gradle-wrapper.properties
+//distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip
 //when the project is done building successfully, you can find the jar in build/libs
 
 //set the minecraft version, then run Tasks/build/autoVersion, it should be in the elephant on the right sidebar in IntelliJ
 //after it finishes, run Tasks/build/build, this should build the desired version
 //(when switching versions the first build may fail because gradle.properties updates mid-build, just run it again)
 autoversion {
-    modVersion = '1.0.7'
+    modVersion = '1.0.8'
     mavenGroup = 'you.jass'
     archivesBaseName = 'BetterHitreg'
-    minecraftVersion = '26.3'
+    minecraftVersion = '26.4'
     yarnMappings = 'auto'
-    loaderVersion = '0.19.3'
-    fabricVersion = 'auto'
+    loaderVersion = '0.20.1'
+    fabricVersion = '0.169.3+26.4'
 }
 
 version = project.mod_version

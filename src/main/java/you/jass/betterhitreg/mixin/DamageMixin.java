@@ -1,18 +1,14 @@
 package you.jass.betterhitreg.mixin;
 
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import you.jass.betterhitreg.hitreg.Hitreg;
 import you.jass.betterhitreg.settings.Toggle;
@@ -34,12 +30,15 @@ public abstract class DamageMixin {
 
     @Shadow protected abstract void playHurtSound(DamageSource damageSource);
 
-    @ModifyVariable(method = "handleDamageEvent(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;getHurtSound(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/sounds/SoundEvent;"), ordinal = 0)
-    private SoundEvent handleDamageEvent(SoundEvent original, DamageSource damageSource) {
-        //only silence your own hurt sound, other entities aren't "their hits"
+    @Inject(method = "playHurtSound", at = @At("HEAD"), cancellable = true)
+    private void betterhitreg$cancelLocalHurtSound(DamageSource damageSource, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        boolean isYou = Hitreg.client.player != null && Hitreg.client.player.getId() == entity.getId();
-        return Toggle.SILENCE_THEM.toggled() && isYou ? null : original;
+        boolean isLocalPlayer = Hitreg.client.player != null
+                && Hitreg.client.player.getId() == entity.getId();
+
+        if (Toggle.SILENCE_THEM.toggled() && isLocalPlayer) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "handleDamageEvent", at = @At("HEAD"), cancellable = true)
@@ -51,7 +50,7 @@ public abstract class DamageMixin {
 
             lastDamageStamp = MultiVersion.getLevelTime(entity);
 
-            //if it's you play the sound since it's client sided
+            // If it's you, play the sound since it's client sided.
             if (!Toggle.SILENCE_THEM.toggled() && Hitreg.client.player != null && Hitreg.client.player.getId() == entity.getId()) playHurtSound(damageSource);
 
             ci.cancel();

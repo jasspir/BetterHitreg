@@ -10,6 +10,6 @@ public interface UIElement {
     boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY);
     boolean mouseReleased(double mouseX, double mouseY, int button);
     default void playSound() {
-        Hitreg.client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+        Hitreg.client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1, 1));
     }
 }

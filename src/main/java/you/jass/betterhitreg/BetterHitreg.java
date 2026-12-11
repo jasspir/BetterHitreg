@@ -213,8 +213,8 @@ public class BetterHitreg implements ModInitializer {
             }
         });
 
-        //version 26.1+
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "score"), (context, tickCounter) -> {
+        //version 26.4+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "score"), (context) -> {
             if (client.level == null) return;
             if (leftScore != 0 || rightScore != 0) {
                 context.text(client.font, leftScore + " - " + rightScore, (int) Setting.SCORE_X.get(), (int) Setting.SCORE_Y.get(), 0xFFFFFFFF, true);
@@ -266,6 +266,80 @@ public class BetterHitreg implements ModInitializer {
         });
 
         //version 26+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "inputs"), (context) -> {
+            if (client.level == null || !Toggle.DEBUG_INPUTS.toggled() || MultiVersion.isScreenOpen()) return;
+            boolean updating = true;
+            int y = 1;
+            for (Input input : Input.values()) {
+                if (input.duration == 0 && input.previousDuration == 0) {
+                    updating = false;
+                    continue;
+                }
+                String value;
+                double ms = input.previousDuration / 1_000_000d;
+                String duration = ms < 10 ? String.format("%.2f", ms) : ms < 100 ? String.format("%.1f", ms) : String.format("%.0f", ms);
+                if (input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) value = String.valueOf(input.value);
+                else value = input.toggled ? "yes" : "no";
+                String string = "§f" + input.name + ": " + (input.toggled ? "§a" + value : "§c" + value) + " §7(" + "§e" + duration + "ms§7)" + " §7(" + ((input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) && MultiVersion.getVersion().equals("26.4") ? "§826.4 not supported" : (input.suspicious ? "§cfake" : "§areal")) + "§7)";
+                context.text(client.font, string, 1, y, 0xFFFFFFFF);
+                y += 10;
+            }
+            if (!updating) context.text(client.font, "Inputs aren't updating, this may be caused by a mod that modifies input processing, like Ixeris", 1, y, 0xFFFFFFFF);
+        });
+
+        //version 26.1 - 26.3
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "score"), (context, tickCounter) -> {
+            if (client.level == null) return;
+            if (leftScore != 0 || rightScore != 0) {
+                context.text(client.font, leftScore + " - " + rightScore, (int) Setting.SCORE_X.get(), (int) Setting.SCORE_Y.get(), 0xFFFFFFFF, true);
+            }
+        });
+
+        //version 1.19.4
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            if (client.level == null || !Toggle.DEBUG_INPUTS.toggled() || MultiVersion.isScreenOpen()) return;
+            boolean updating = true;
+            int y = 1;
+            for (Input input : Input.values()) {
+                if (input.duration == 0 && input.previousDuration == 0) {
+                    updating = false;
+                    continue;
+                }
+                String value;
+                double ms = input.previousDuration / 1_000_000d;
+                String duration = ms < 10 ? String.format("%.2f", ms) : ms < 100 ? String.format("%.1f", ms) : String.format("%.0f", ms);
+                if (input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) value = String.valueOf(input.value);
+                else value = input.toggled ? "yes" : "no";
+                String string = "§f" + input.name + ": " + (input.toggled ? "§a" + value : "§c" + value) + " §7(" + "§e" + duration + "ms§7)" + " §7(" + (input.suspicious ? "§cfake" : "§areal") + "§7)";
+                client.font.drawShadow(context, string, 1, y, 0xFFFFFFFF);
+                y += 10;
+            }
+            if (!updating) client.font.drawShadow(context, "Inputs aren't updating, this may be caused by a mod that modifies input processing, like Ixeris", 1, y, 0xFFFFFFFF);
+        });
+
+        //version 1.20 - 1.21.11
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            if (client.level == null || !Toggle.DEBUG_INPUTS.toggled() || MultiVersion.isScreenOpen()) return;
+            boolean updating = true;
+            int y = 1;
+            for (Input input : Input.values()) {
+                if (input.duration == 0 && input.previousDuration == 0) {
+                    updating = false;
+                    continue;
+                }
+                String value;
+                double ms = input.previousDuration / 1_000_000d;
+                String duration = ms < 10 ? String.format("%.2f", ms) : ms < 100 ? String.format("%.1f", ms) : String.format("%.0f", ms);
+                if (input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) value = String.valueOf(input.value);
+                else value = input.toggled ? "yes" : "no";
+                String string = "§f" + input.name + ": " + (input.toggled ? "§a" + value : "§c" + value) + " §7(" + "§e" + duration + "ms§7)" + " §7(" + (input.suspicious ? "§cfake" : "§areal") + "§7)";
+                context.drawString(client.font, string, 1, y, 0xFFFFFFFF);
+                y += 10;
+            }
+            if (!updating) context.drawString(client.font, "Inputs aren't updating, this may be caused by a mod that modifies input processing, like Ixeris", 1, y, 0xFFFFFFFF);
+        });
+
+        //version 26.1 - 26.3
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "inputs"), (context, tickCounter) -> {
             if (client.level == null || !Toggle.DEBUG_INPUTS.toggled() || MultiVersion.isScreenOpen()) return;
             boolean updating = true;
@@ -280,7 +354,7 @@ public class BetterHitreg implements ModInitializer {
                 String duration = ms < 10 ? String.format("%.2f", ms) : ms < 100 ? String.format("%.1f", ms) : String.format("%.0f", ms);
                 if (input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) value = String.valueOf(input.value);
                 else value = input.toggled ? "yes" : "no";
-                String string = "§f" + input.name + ": " + (input.toggled ? "§a" + value : "§c" + value) + " §7(" + "§e" + duration + "ms§7)" + " §7(" + ((input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) && MultiVersion.getVersion().equals("26.3") ? "§826.3 not supported" : (input.suspicious ? "§cfake" : "§areal")) + "§7)";
+                String string = "§f" + input.name + ": " + (input.toggled ? "§a" + value : "§c" + value) + " §7(" + "§e" + duration + "ms§7)" + " §7(" + ((input == Input.MOUSE_DELTA_X || input == Input.MOUSE_DELTA_Y) && MultiVersion.getVersion().equals("26.4") ? "§826.4 not supported" : (input.suspicious ? "§cfake" : "§areal")) + "§7)";
                 context.text(client.font, string, 1, y, 0xFFFFFFFF);
                 y += 10;
             }
