@@ -2,8 +2,8 @@ import you.jass.MultiVersionPlugin
 import you.jass.AutoVersionPlugin
 
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.19' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
     id 'maven-publish'
     id 'idea'
 }
