@@ -91,7 +91,7 @@ public class Hitreg {
         playerId = client.player.getId();
 
         int metronome = Settings.getInt("metronome");
-        if (metronome >= 10 && tick % metronome == 0) client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+        if (metronome >= 10 && tick % metronome == 0) client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1, 1));
 
         muffleAmount = (Math.max(0, Math.min(1, Settings.getFloat("muffle_amount"))));
         sharpenAmount = (Math.max(0, Math.min(1, Settings.getFloat("sharpen_amount"))));
