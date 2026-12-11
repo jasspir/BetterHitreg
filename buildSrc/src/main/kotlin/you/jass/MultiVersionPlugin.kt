@@ -6,7 +6,6 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.SourceTask
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.SourceSetContainer
 import java.io.File
@@ -215,7 +214,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
             }
             val eligible = effectiveIndent >= current.indentLength
 
-            if (target == null || !eligible) {
+            if (target.isNullOrEmpty() || !eligible) {
                 val (opens, closes) = braceCounts(remainder)
                 braceDepth += opens - closes
                 output += line
