@@ -33,7 +33,7 @@ jobs:
           java-version: '25'
 
       - name: Build
-        run: ./gradlew --no-daemon clean build
+        run: bash ./gradlew --no-daemon clean build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
