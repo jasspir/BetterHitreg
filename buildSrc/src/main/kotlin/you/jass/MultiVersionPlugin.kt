@@ -179,7 +179,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
 
             while (index < line.length) {
                 if (inBlockComment) {
-                    val end = line.indexOf("\"\"\"", index)
+                    val end = line.indexOf("*/", index)
                     if (end < 0) return opens to closes
                     inBlockComment = false
                     index = end + 2
@@ -200,16 +200,16 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
                         inBlockComment = true
                         index += 2
                     }
-                    line.startsWith("\\\"\\\"\\\"", index) -> {
+                    line.startsWith("\"\"\"", index) -> {
                         inTextBlock = true
                         index += 3
                     }
-                    line[index] == '"' || line[index] == '\\'' -> {
+                    line[index] == '"' || line[index] == '\'' -> {
                         val quote = line[index++]
                         while (index < line.length) {
                             when {
                                 line[index] == '\\' -> index = (index + 2).coerceAtMost(line.length)
-                    line[index] == '"' || line[index] == '\'' -> {
+                                line[index] == quote -> {
                                     index++
                                     break
                                 }
