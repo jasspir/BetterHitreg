@@ -163,12 +163,74 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
         }
     }
 
-    private fun braceCounts(line: String): Pair<Int, Int> {
-        val code = if (line.startsWith("//")) "" else {
-            val commentIndex = line.indexOf("//")
-            if (commentIndex >= 0) line.substring(0, commentIndex) else line
+    /**
+     * Counts structural braces while ignoring comments and string/character literals.
+     * State is retained between lines for block comments and Java/Kotlin triple-quoted
+     * strings, so braces inside those constructs cannot terminate a version block.
+     */
+    private class BraceScanner {
+        private var inBlockComment = false
+        private var inTextBlock = false
+
+        fun count(line: String): Pair<Int, Int> {
+            var opens = 0
+            var closes = 0
+            var index = 0
+
+            while (index < line.length) {
+                if (inBlockComment) {
+                    val end = line.indexOf("*/", index)
+                    if (end < 0) return opens to closes
+                    inBlockComment = false
+                    index = end + 2
+                    continue
+                }
+
+                if (inTextBlock) {
+                    val end = line.indexOf("\\\"\\\"\\\"", index)
+                    if (end < 0) return opens to closes
+                    inTextBlock = false
+                    index = end + 3
+                    continue
+                }
+
+                when {
+                    line.startsWith("//", index) -> return opens to closes
+                    line.startsWith("/*", index) -> {
+                        inBlockComment = true
+                        index += 2
+                    }
+                    line.startsWith("\\\"\\\"\\\"", index) -> {
+                        inTextBlock = true
+                        index += 3
+                    }
+                    line[index] == '"' || line[index] == '\\'' -> {
+                        val quote = line[index++]
+                        while (index < line.length) {
+                            when {
+                                line[index] == '\\\\' -> index = (index + 2).coerceAtMost(line.length)
+                                line[index] == quote -> {
+                                    index++
+                                    break
+                                }
+                                else -> index++
+                            }
+                        }
+                    }
+                    line[index] == '{' -> {
+                        opens++
+                        index++
+                    }
+                    line[index] == '}' -> {
+                        closes++
+                        index++
+                    }
+                    else -> index++
+                }
+            }
+
+            return opens to closes
         }
-        return Regex("\\{").findAll(code).count() to Regex("\\}").findAll(code).count()
     }
 
     private fun processTextForTarget(input: String, targetVersion: String?): String {
@@ -179,6 +241,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
         val blocks = mutableListOf<Block>()
         val output = mutableListOf<String>()
         var braceDepth = 0
+        val braceScanner = BraceScanner()
 
         lines.forEach { line ->
             val indent = indentPattern.find(line)?.groupValues?.get(1) ?: ""
@@ -193,7 +256,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
             }
 
             if (blocks.isEmpty()) {
-                val (opens, closes) = braceCounts(remainder)
+                val (opens, closes) = braceScanner.count(remainder)
                 braceDepth += opens - closes
                 output += line
                 return@forEach
@@ -202,7 +265,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
             val current = blocks.last()
             if (line.isBlank() && indent.length <= current.indentLength) {
                 blocks.removeAt(blocks.lastIndex)
-                val (opens, closes) = braceCounts(remainder)
+                val (opens, closes) = braceScanner.count(remainder)
                 braceDepth += opens - closes
                 output += line
                 return@forEach
@@ -215,7 +278,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
             val eligible = effectiveIndent >= current.indentLength
 
             if (target.isNullOrEmpty() || !eligible) {
-                val (opens, closes) = braceCounts(remainder)
+                val (opens, closes) = braceScanner.count(remainder)
                 braceDepth += opens - closes
                 output += line
                 while (blocks.isNotEmpty()) {
