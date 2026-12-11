@@ -1,9 +1,12 @@
-### Major thanks to @FlxmeMC for porting the mod to 26+!
-
-### Join the discord: https://discord.gg/qWuBQ2Qt4P (bug reports & suggestions)
+> [!NOTE]
+>Major thanks to @Flxme for porting the mod to 26+!
+>
+>Join the discord: https://discord.gg/qWuBQ2Qt4P (bug reports & suggestions)
+>
+>The only legitimate downloads are on Modrinth & Github, do not download anywhere else
 
 ## Overview
-BetterHitreg is an **open source** client-side Fabric mod for Minecraft **1.19.4 – 26.2** that registers hits **before the server** making it feel as if you were low ping
+BetterHitreg is an **open source** client-side Fabric mod for Minecraft **1.19.4 – 26.3** that registers hits **before the server** making it feel as if you were low ping
 
 ---
 
