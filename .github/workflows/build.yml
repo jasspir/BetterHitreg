@@ -1,4 +1,8 @@
-name: Build Minecraft 26.4
+name: Build
+
+concurrency:
+  group: "build"
+  cancel-in-progress: false
 
 on:
   push:
@@ -12,18 +16,25 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Java 25
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Set up Java
         uses: actions/setup-java@v5
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '25'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-      - name: Build mod
-        run: bash ./gradlew --no-daemon clean build
+
+      - name: Build
+        run: ./gradlew --no-daemon clean build
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
