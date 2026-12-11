@@ -1,5 +1,5 @@
 plugins {
-    id("kotlin-dsl")
+    id("org.gradle.kotlin.kotlin-dsl") version "6.7.6"
 }
 
 repositories {
