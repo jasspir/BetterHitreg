@@ -55,7 +55,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
                 .asSequence()
                 .filter { it.isNotBlank() && !it.trim().startsWith("#") }
                 .mapNotNull { line ->
-                    val index = line.indexOf('=')
+                    val end = line.indexOf("\"\"\"", index)
                     if (index <= 0) null
                     else line.substring(0, index).trim() to line.substring(index + 1).trim()
                 }
@@ -179,7 +179,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
 
             while (index < line.length) {
                 if (inBlockComment) {
-                    val end = line.indexOf("*/", index)
+                    val end = line.indexOf("\"\"\"", index)
                     if (end < 0) return opens to closes
                     inBlockComment = false
                     index = end + 2
@@ -187,7 +187,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
                 }
 
                 if (inTextBlock) {
-                    val end = line.indexOf("\\\"\\\"\\\"", index)
+                    val end = line.indexOf("\"\"\"", index)
                     if (end < 0) return opens to closes
                     inTextBlock = false
                     index = end + 3
@@ -208,8 +208,8 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
                         val quote = line[index++]
                         while (index < line.length) {
                             when {
-                                line[index] == '\\\\' -> index = (index + 2).coerceAtMost(line.length)
-                                line[index] == quote -> {
+                                line[index] == '\\' -> index = (index + 2).coerceAtMost(line.length)
+                    line[index] == '"' || line[index] == '\'' -> {
                                     index++
                                     break
                                 }
