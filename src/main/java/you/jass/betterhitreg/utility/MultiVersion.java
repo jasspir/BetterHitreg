@@ -135,6 +135,9 @@ public class MultiVersion {
 
         //version 26.3
         //return "26.3";
+
+        //version 26.4
+        return "26.4";
     }
 
     public static Vec3 getLerpedPosition(Entity entity) {

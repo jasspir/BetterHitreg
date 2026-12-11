@@ -509,12 +509,21 @@ public class UIScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
     }
 
-    //version 26.1+
+    //version 26.1 - 26.3
 //    @Override
 //    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
 //        super.extractRenderState(ctx, mouseX, mouseY, delta);
 //        for (UIElement w : widgets) {
 //            w.render(ctx, mouseX, mouseY);
+//        }
+//    }
+
+    //version 26.4+
+//    @Override
+//    public void extractRenderState(GuiGraphicsExtractor ctx) {
+//        super.extractRenderState(ctx);
+//        for (UIElement w : widgets) {
+//            w.render(ctx, ctx.mouseX(), ctx.mouseY());
 //        }
 //    }
 
@@ -530,9 +539,13 @@ public class UIScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics ctx, int mouseX, int mouseY, float delta) {}
 
-    //version 26.1+
+    //version 26.1 - 26.3
 //    @Override
 //    public void extractBackground(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {}
+
+    //version 26.4+
+//    @Override
+//    public void extractBackground(GuiGraphicsExtractor ctx) {}
 
     //version 1.21.8-
 //    @Override
