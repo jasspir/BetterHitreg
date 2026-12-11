@@ -288,7 +288,6 @@ public class BetterHitreg implements ModInitializer {
         });
 
         //version 26.1 - 26.3
-//version 26.1 - 26.3
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "score"), (context, tickCounter) -> {
             if (client.level == null) return;
             if (leftScore != 0 || rightScore != 0) {
@@ -340,7 +339,7 @@ public class BetterHitreg implements ModInitializer {
             if (!updating) context.drawString(client.font, "Inputs aren't updating, this may be caused by a mod that modifies input processing, like Ixeris", 1, y, 0xFFFFFFFF);
         });
 
-        //version 26+
+        //version 26.1 - 26.3
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterhitreg", "inputs"), (context, tickCounter) -> {
             if (client.level == null || !Toggle.DEBUG_INPUTS.toggled() || MultiVersion.isScreenOpen()) return;
             boolean updating = true;
