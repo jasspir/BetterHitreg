@@ -55,9 +55,9 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
                 .asSequence()
                 .filter { it.isNotBlank() && !it.trim().startsWith("#") }
                 .mapNotNull { line ->
-                    val end = line.indexOf("\"\"\"", index)
-                    if (index <= 0) null
-                    else line.substring(0, index).trim() to line.substring(index + 1).trim()
+                    val separator = line.indexOf('=')
+                    if (separator <= 0) null
+                    else line.substring(0, separator).trim() to line.substring(separator + 1).trim()
                 }
                 .toMap()["minecraft_version"]
         }
@@ -245,7 +245,7 @@ abstract class ProcessMultiVersionTask : DefaultTask() {
 
         lines.forEach { line ->
             val indent = indentPattern.find(line)?.groupValues?.get(1) ?: ""
-            val remainder = line.substring(indent.length())
+            val remainder = line.substring(indent.length)
             val versionMatch = versionPattern.matchEntire(remainder)
 
             if (versionMatch != null) {
